@@ -1,0 +1,23 @@
+{
+  "name": "seat-together-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/index.ts",
+    "db:seed": "node --env-file=.env src/seed.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.1.2"
+  }
+}
