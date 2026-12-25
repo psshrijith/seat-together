@@ -1,30 +1,61 @@
-import { useQuery } from '@tanstack/react-query'
-import { getSeats } from './api'
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { getSeats } from "./api";
 
 type SeatMapProps = {
-  eventId: number
-}
+  eventId: number;
+};
 
 export function SeatMap({ eventId }: SeatMapProps) {
-  const { data: seats, isPending, isError } = useQuery({
-    queryKey: ['seats', eventId],
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const {
+    data: seats,
+    isPending,
+    isError,
+  } = useQuery({
+    queryKey: ["seats", eventId],
     queryFn: () => getSeats(eventId),
-  })
+  });
 
-  if (isPending) return <p>Loading seats...</p>
-  if (isError) return <p className="text-red-700">Could not load the seats.</p>
+  if (isPending) return <p>Loading seats...</p>;
+  if (isError) return <p className="text-red-700">Could not load the seats.</p>;
+
+  function toggleSeat(id: number) {
+    if (selectedIds.includes(id)) {
+      setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id));
+    } else {
+      setSelectedIds([...selectedIds, id]);
+    }
+  }
+
+  const selectedSeats = seats.filter((seat) => selectedIds.includes(seat.id));
+
+  const total = selectedSeats.reduce((sum, seat) =>  sum + seat.price ,0);
 
   return (
-    <div className="grid grid-cols-3 gap-3">
-      {seats.map((seat) => (
-        <button
-          key={seat.id}
-          disabled={seat.status === "sold"}
-          className="rounded border p-4 disabled:opacity-40"
-        >
-          {seat.seat_number} ₹{seat.price}
-        </button>
-      ))}
+    <div>
+      <div className="grid grid-cols-3 gap-3">
+        {seats.map((seat) => {
+          const isSelected = selectedIds.includes(seat.id)
+
+          return (
+            <button
+              key={seat.id}
+              onClick={() => toggleSeat(seat.id)}
+              disabled={seat.status === "sold"}
+              aria-pressed={isSelected}
+              className={`rounded border p-4 disabled:opacity-40 ${isSelected ? "bg-emerald-700 text-white" : ""}`}
+            >
+              {seat.seat_number} ₹{seat.price}
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-6">
+        Selected:{" "}
+        {selectedSeats.map((seat) => seat.seat_number).join(", ") || "none"}
+      </p>
+      <p className="font-bold">Total: ₹{total}</p>
     </div>
-  )
+  );
 }
