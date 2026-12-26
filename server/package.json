@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/index.ts",
     "db:seed": "node --env-file=.env src/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "race": "node --env-file=.env src/race.ts"
   },
   "keywords": [],
   "type": "module",

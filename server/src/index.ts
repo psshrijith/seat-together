@@ -28,27 +28,44 @@ app.post("/events/:id/bookings", async (req, res) => {
     return;
   }
 
-  // Step 1: read the seats
-  const result = await pool.query(
-    "SELECT * FROM seats WHERE event_id = $1 AND id = ANY($2)",
-    [req.params.id, seatIds],
-  );
-  if (result.rows.length !== seatIds.length) {
-    res.status(404).json({ error: "Seat not found" });
-    return;
+  // One connection for the whole booking, so all the steps belong together
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    // Step 1: read the seats and lock them
+    // TODO 1: add FOR UPDATE at the end of this SQL, after ORDER BY id
+    const result = await client.query(
+      "SELECT * FROM seats WHERE event_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE",
+      [req.params.id, seatIds],
+    );
+    if (result.rows.length !== seatIds.length) {
+      await client.query("ROLLBACK");
+      res.status(404).json({ error: "Seat not found" });
+      return;
+    }
+
+    // Step 2: check they are free
+    const isTaken = result.rows.some((item) => item.status === "sold");
+    if (isTaken) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "Someone already booked one of these seats" });
+      return;
+    }
+
+    // Step 3: book them
+    await client.query("UPDATE seats SET status = 'sold' WHERE id = ANY($1)", [seatIds]);
+
+    // Step 4: save everything and unlock the seats
+    // TODO 2: ROLLBACK throws the changes away. Which word saves them?
+    await client.query("COMMIT");
+    res.status(201).json({ bookedSeatIds: seatIds });
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
   }
-
-  // Step 2: check they are free
-  const isTaken = result.rows.some((item) => item.status === "sold");
-  if (isTaken) {
-    res.status(409).json({ error: "Someone already booked one of these seats" });
-    return;
-  }
-
-  // Step 3: book them
-  await pool.query("UPDATE seats SET status = 'sold' WHERE id = ANY($1)", [seatIds]);
-
-  res.status(201).json({ bookedSeatIds: seatIds });
 });
 
 app.listen(3000, () => console.log("Running on http://localhost:3000"));
