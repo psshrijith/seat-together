@@ -22,7 +22,6 @@ authRouter.post("/signup", async (req, res) => {
     return;
   }
 
-  // TODO 1: replace "CHANGE_ME" with the hashed password: await argon2.hash(...)
   const passwordHash = await argon2.hash(password);
 
   // If the email already exists, this adds nothing and returns no rows
@@ -33,9 +32,37 @@ authRouter.post("/signup", async (req, res) => {
     [cleanName, cleanEmail, passwordHash],
   );
   if (result.rows.length === 0) {
-    // TODO 2: 500 means "the server broke". Which number did we use for a taken seat?
-    res.status(500).json({ error: "This email is already registered" });
+    res.status(409).json({ error: "This email is already registered" });
     return;
   }
   res.status(201).json(result.rows[0]);
+});
+
+authRouter.post("/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    res.status(400).json({ error: "Email and password are required" });
+    return;
+  }
+
+  // Step 1: find the user by email
+  const result = await pool.query(
+    "SELECT id, name, email, password_hash FROM users WHERE email = $1",
+    [email.trim().toLowerCase()],
+  );
+  const user = result.rows[0];
+  if (!user) {
+    res.status(401).json({ error: "Wrong email or password" });
+    return;
+  }
+
+  // Step 2: check the password against the saved hash
+  // TODO: replace false with: await argon2.verify(the saved hash, the typed password)
+  const isCorrect = await argon2.verify(user.password_hash,password);
+  if (!isCorrect) {
+    res.status(401).json({ error: "Wrong email or password" });
+    return;
+  }
+
+  res.json({ id: user.id, name: user.name, email: user.email });
 });

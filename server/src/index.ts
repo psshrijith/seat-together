@@ -59,9 +59,8 @@ app.post("/events/:id/bookings", async (req, res) => {
     }
 
     // Step 3: hold them
-    // TODO: after you've watched a hold end, change 10 seconds to 10 minutes
     await client.query(
-      "UPDATE seats SET status = 'held', held_until = now() + interval '10 seconds' WHERE id = ANY($1)",
+      "UPDATE seats SET status = 'held', held_until = now() + interval '10 minutes' WHERE id = ANY($1)",
       [seatIds],
     );
 
