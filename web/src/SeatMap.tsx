@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { getSeats } from "./api";
+import { bookSeats, getSeats } from "./api";
 
 type SeatMapProps = {
   eventId: number;
@@ -15,6 +15,15 @@ export function SeatMap({ eventId }: SeatMapProps) {
   } = useQuery({
     queryKey: ["seats", eventId],
     queryFn: () => getSeats(eventId),
+  });
+
+  const queryClient = useQueryClient();
+  const booking = useMutation({
+    mutationFn: () => bookSeats(eventId, selectedIds),
+    onSettled: () => {
+      setSelectedIds([]);
+      return queryClient.invalidateQueries({ queryKey: ["seats", eventId] });
+    },
   });
 
   if (isPending) return <p>Loading seats...</p>;
@@ -56,6 +65,15 @@ export function SeatMap({ eventId }: SeatMapProps) {
         {selectedSeats.map((seat) => seat.seat_number).join(", ") || "none"}
       </p>
       <p className="font-bold">Total: ₹{total}</p>
+      <button
+        onClick={() => booking.mutate()}
+        disabled={selectedSeats.length === 0 || booking.isPending}
+        className="mt-4 rounded bg-emerald-700 px-6 py-3 text-white disabled:opacity-40"
+      >
+        {booking.isPending ? "Booking..." : "Book"}
+      </button>
+      {booking.isError && <p role="alert" className="mt-3 text-red-700">{booking.error.message}</p>}
+      {booking.isSuccess && <p role="status" className="mt-3 text-emerald-700">Booked!</p>}
     </div>
   );
 }
