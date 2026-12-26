@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { bookSeats, getSeats, payForSeats } from "./api";
 import type { Seat } from "./types";
 
@@ -97,7 +98,7 @@ export function SeatMap({ eventId }: SeatMapProps) {
         </div>
       )}
       {payment.isError && <p role="alert" className="rounded-2xl bg-card p-5 text-danger">{payment.error.message}</p>}
-      {payment.isSuccess && <p role="status" className="rounded-2xl bg-card p-5 font-bold text-brand">Paid! The seats are yours.</p>}
+      {payment.isSuccess && <p role="status" className="rounded-2xl bg-card p-5 font-bold text-brand">Paid! <Link to="/tickets" className="underline underline-offset-4">See my tickets</Link></p>}
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-5">
         <div>

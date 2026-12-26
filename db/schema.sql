@@ -19,6 +19,14 @@ CREATE TABLE events (
   starts_at TIMESTAMPTZ NOT NULL
 );
 
+CREATE TABLE bookings (
+  id         SERIAL PRIMARY KEY,
+  user_id    INTEGER NOT NULL REFERENCES users(id),
+  event_id   INTEGER NOT NULL REFERENCES events(id),
+  amount     INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TYPE seat_status AS ENUM ('available', 'held', 'sold');
 
 CREATE TABLE seats (
@@ -29,5 +37,6 @@ CREATE TABLE seats (
   status      seat_status NOT NULL DEFAULT 'available',
   held_until  TIMESTAMPTZ,
   held_by     INTEGER REFERENCES users(id),
+  booking_id  INTEGER REFERENCES bookings(id),
   UNIQUE (event_id, seat_number)
 );

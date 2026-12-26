@@ -4,15 +4,16 @@ import { EventPage } from './EventPage'
 import { HomePage } from './HomePage'
 import { LoginForm } from './LoginForm'
 import { Logo } from './Logo'
+import { TicketsPage } from './TicketsPage'
 
 export default function App() {
   return (
     <Routes>
-      {/* Login fills the whole screen. Every other page gets the header */}
       <Route path="/login" element={<LoginForm />} />
       <Route element={<PageWithHeader />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/events/:eventId" element={<EventPage />} />
+        <Route path="/tickets" element={<TicketsPage />} />
         <Route path="*" element={<p className="p-10 text-center">Page not found.</p>} />
       </Route>
     </Routes>
@@ -29,7 +30,6 @@ function PageWithHeader() {
         </div>
       </header>
       <main>
-        {/* The matching page from the routes above goes here */}
         <Outlet />
       </main>
     </>

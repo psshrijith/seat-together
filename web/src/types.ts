@@ -24,3 +24,13 @@ export type User = {
   name: string
   email: string
 }
+
+export type Booking = {
+  id: number
+  amount: number
+  event_id: number
+  name: string
+  venue: string
+  starts_at: string
+  seat_numbers: string[]
+}

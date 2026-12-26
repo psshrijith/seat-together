@@ -26,7 +26,8 @@ export function AccountBar() {
 
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <p className="truncate">Hi, {user.name}</p>
+      <p className="hidden truncate sm:block">Hi, {user.name}</p>
+      <Link to="/tickets" className="shrink-0 underline underline-offset-4">My tickets</Link>
       <button onClick={() => logout.mutate()} disabled={logout.isPending} className="shrink-0 underline underline-offset-4">
         Log out
       </button>
