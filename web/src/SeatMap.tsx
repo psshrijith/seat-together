@@ -51,11 +51,11 @@ export function SeatMap({ eventId }: SeatMapProps) {
             <button
               key={seat.id}
               onClick={() => toggleSeat(seat.id)}
-              disabled={seat.status === "sold"}
+              disabled={seat.status !== "available"}
               aria-pressed={isSelected}
               className={`rounded border p-4 disabled:opacity-40 ${isSelected ? "bg-emerald-700 text-white" : ""}`}
             >
-              {seat.seat_number} ₹{seat.price}
+              {seat.seat_number} {seat.status === "available" ? `₹${seat.price}` : seat.status}
             </button>
           );
         })}
@@ -73,7 +73,7 @@ export function SeatMap({ eventId }: SeatMapProps) {
         {booking.isPending ? "Booking..." : "Book"}
       </button>
       {booking.isError && <p role="alert" className="mt-3 text-red-700">{booking.error.message}</p>}
-      {booking.isSuccess && <p role="status" className="mt-3 text-emerald-700">Booked!</p>}
+      {booking.isSuccess && <p role="status" className="mt-3 text-emerald-700">These seats are held for you.</p>}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import express from "express";
+import { authRouter } from "./auth.ts";
 import { pool } from "./db.ts";
 
 const app = express();
 app.use(express.json());
+app.use("/auth", authRouter);
 
 app.get("/events/:id", async (req, res) => {
   const result = await pool.query("SELECT * FROM events WHERE id = $1", [req.params.id]);
@@ -15,7 +17,10 @@ app.get("/events/:id", async (req, res) => {
 
 app.get("/events/:id/seats", async (req, res) => {
   const result = await pool.query(
-    "SELECT * FROM seats WHERE event_id=$1 ORDER BY seat_number",
+    // A hold that has ended counts as available
+    `SELECT id, event_id, seat_number, price,
+       CASE WHEN status = 'held' AND held_until <= now() THEN 'available' ELSE status END AS status
+     FROM seats WHERE event_id = $1 ORDER BY seat_number`,
     [req.params.id],
   );
   res.json(result.rows);
@@ -34,9 +39,9 @@ app.post("/events/:id/bookings", async (req, res) => {
     await client.query("BEGIN");
 
     // Step 1: read the seats and lock them
-    // TODO 1: add FOR UPDATE at the end of this SQL, after ORDER BY id
     const result = await client.query(
-      "SELECT * FROM seats WHERE event_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE",
+      `SELECT id, status = 'sold' OR (status = 'held' AND held_until > now()) AS is_taken
+       FROM seats WHERE event_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE`,
       [req.params.id, seatIds],
     );
     if (result.rows.length !== seatIds.length) {
@@ -46,20 +51,23 @@ app.post("/events/:id/bookings", async (req, res) => {
     }
 
     // Step 2: check they are free
-    const isTaken = result.rows.some((item) => item.status === "sold");
+    const isTaken = result.rows.some((item) => item.is_taken);
     if (isTaken) {
       await client.query("ROLLBACK");
-      res.status(409).json({ error: "Someone already booked one of these seats" });
+      res.status(409).json({ error: "Someone already took one of these seats" });
       return;
     }
 
-    // Step 3: book them
-    await client.query("UPDATE seats SET status = 'sold' WHERE id = ANY($1)", [seatIds]);
+    // Step 3: hold them
+    // TODO: after you've watched a hold end, change 10 seconds to 10 minutes
+    await client.query(
+      "UPDATE seats SET status = 'held', held_until = now() + interval '10 seconds' WHERE id = ANY($1)",
+      [seatIds],
+    );
 
     // Step 4: save everything and unlock the seats
-    // TODO 2: ROLLBACK throws the changes away. Which word saves them?
     await client.query("COMMIT");
-    res.status(201).json({ bookedSeatIds: seatIds });
+    res.status(201).json({ heldSeatIds: seatIds });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;

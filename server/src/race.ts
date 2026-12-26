@@ -3,7 +3,7 @@
 import { pool } from "./db.ts";
 
 const { rows } = await pool.query(
-  "UPDATE seats SET status = 'available' WHERE event_id = 1 AND seat_number = 'A3' RETURNING id",
+  "UPDATE seats SET status = 'available', held_until = NULL WHERE event_id = 1 AND seat_number = 'A3' RETURNING id",
 );
 await pool.end();
 const seatId = rows[0].id;

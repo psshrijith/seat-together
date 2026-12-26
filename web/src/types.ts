@@ -10,5 +10,5 @@ export type Seat = {
   event_id: number
   seat_number: string
   price: number
-  status: 'available' | 'sold'
+  status: 'available' | 'held' | 'sold'
 }

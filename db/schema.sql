@@ -5,7 +5,7 @@ CREATE TABLE events (
   starts_at TIMESTAMPTZ NOT NULL
 );
 
-CREATE TYPE seat_status AS ENUM ('available', 'sold');
+CREATE TYPE seat_status AS ENUM ('available', 'held', 'sold');
 
 CREATE TABLE seats (
   id          SERIAL PRIMARY KEY,
@@ -13,5 +13,6 @@ CREATE TABLE seats (
   seat_number TEXT NOT NULL,
   price       INTEGER NOT NULL,
   status      seat_status NOT NULL DEFAULT 'available',
+  held_until  TIMESTAMPTZ,
   UNIQUE (event_id, seat_number)
 );
