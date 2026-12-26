@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import { Router } from "express";
 import { pool } from "./db.ts";
+import { createSession, deleteSession, requireUser } from "./sessions.ts";
 
 export const authRouter = Router();
 
@@ -35,6 +36,7 @@ authRouter.post("/signup", async (req, res) => {
     res.status(409).json({ error: "This email is already registered" });
     return;
   }
+  await createSession(res, result.rows[0].id);
   res.status(201).json(result.rows[0]);
 });
 
@@ -57,12 +59,21 @@ authRouter.post("/login", async (req, res) => {
   }
 
   // Step 2: check the password against the saved hash
-  // TODO: replace false with: await argon2.verify(the saved hash, the typed password)
   const isCorrect = await argon2.verify(user.password_hash,password);
   if (!isCorrect) {
     res.status(401).json({ error: "Wrong email or password" });
     return;
   }
 
+  await createSession(res, user.id)
   res.json({ id: user.id, name: user.name, email: user.email });
+});
+
+authRouter.post("/logout", async (req, res) => {
+  await deleteSession(req, res);
+  res.status(204).end();
+});
+
+authRouter.get("/me", requireUser, (_req, res) => {
+  res.json(res.locals.user);
 });
