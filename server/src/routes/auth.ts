@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 import { Router } from "express";
-import { pool } from "./db.ts";
-import { createSession, deleteSession, requireUser } from "./sessions.ts";
+import { pool } from "../db.ts";
+import { createSession, deleteSession, requireUser } from "../sessions.ts";
 
 export const authRouter = Router();
 
@@ -58,7 +58,6 @@ authRouter.post("/login", async (req, res) => {
     return;
   }
 
-  // Step 2: check the password against the saved hash
   const isCorrect = await argon2.verify(user.password_hash,password);
   if (!isCorrect) {
     res.status(401).json({ error: "Wrong email or password" });
