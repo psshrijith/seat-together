@@ -2,11 +2,36 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import { authRouter } from "./auth.ts";
 import { pool } from "./db.ts";
+import { findUser, requireUser } from "./sessions.ts";
+import { userInfo } from "node:os";
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use("/auth", authRouter);
+
+// Runs first for every route with :id, so /events/abc gives 404 and doesn't crash
+app.param("id", (_req, res, next, id) => {
+  if (!/^\d{1,9}$/.test(id)) {
+    res.status(404).json({ error: "Event not found" });
+    return;
+  }
+  next();
+});
+
+app.get("/events", async (_req, res) => {
+  const result = await pool.query(
+    `SELECT events.id, events.name, events.venue, events.starts_at,
+       MIN(seats.price) AS from_price,
+       COUNT(seats.id) FILTER (
+         WHERE seats.status = 'available' OR (seats.status = 'held' AND seats.held_until <= now())
+       )::int AS seats_left
+     FROM events LEFT JOIN seats ON seats.event_id = events.id
+     GROUP BY events.id
+     ORDER BY events.starts_at`,
+  );
+  res.json(result.rows);
+});
 
 app.get("/events/:id", async (req, res) => {
   const result = await pool.query("SELECT * FROM events WHERE id = $1", [req.params.id]);
@@ -18,17 +43,19 @@ app.get("/events/:id", async (req, res) => {
 });
 
 app.get("/events/:id/seats", async (req, res) => {
+  const user = await findUser(req);
   const result = await pool.query(
     // A hold that has ended counts as available
     `SELECT id, event_id, seat_number, price,
-       CASE WHEN status = 'held' AND held_until <= now() THEN 'available' ELSE status END AS status
+       CASE WHEN status = 'held' AND held_until <= now() THEN 'available' ELSE status END AS status,
+       COALESCE(status = 'held' AND held_until > now() AND held_by = $2, false) AS is_mine
      FROM seats WHERE event_id = $1 ORDER BY seat_number`,
-    [req.params.id],
+    [req.params.id, user?.id],
   );
   res.json(result.rows);
 });
 
-app.post("/events/:id/bookings", async (req, res) => {
+app.post("/events/:id/bookings", requireUser, async (req, res) => {
   const seatIds = req.body?.seatIds;
   if (!Array.isArray(seatIds) || seatIds.length === 0 || !seatIds.every(Number.isInteger)) {
     res.status(400).json({ error: "Choose at least one seat" });
@@ -62,8 +89,9 @@ app.post("/events/:id/bookings", async (req, res) => {
 
     // Step 3: hold them
     await client.query(
-      "UPDATE seats SET status = 'held', held_until = now() + interval '10 minutes' WHERE id = ANY($1)",
-      [seatIds],
+      `UPDATE seats SET status = 'held', held_until = now() + interval '10 minutes', held_by = $2
+       WHERE id = ANY($1)`,
+      [seatIds, res.locals.user.id],
     );
 
     // Step 4: save everything and unlock the seats
@@ -75,6 +103,21 @@ app.post("/events/:id/bookings", async (req, res) => {
   } finally {
     client.release();
   }
+});
+
+// A pretend payment for now: it sells the seats this user is holding
+app.post("/events/:id/pay", requireUser, async (req, res) => {
+  const result = await pool.query(
+    `UPDATE seats SET status = 'sold', held_until = NULL
+     WHERE event_id = $1 AND held_by = $2 AND status = 'held' AND held_until > now()
+     RETURNING id`,
+    [req.params.id, res.locals.user.id],
+  );
+  if (result.rows.length === 0) {
+    res.status(409).json({ error: "You have no held seats. The 10 minutes may have ended" });
+    return;
+  }
+  res.json({ soldSeatIds: result.rows.map((row) => row.id) });
 });
 
 app.listen(3000, () => console.log("Running on http://localhost:3000"));

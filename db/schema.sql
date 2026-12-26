@@ -28,5 +28,6 @@ CREATE TABLE seats (
   price       INTEGER NOT NULL,
   status      seat_status NOT NULL DEFAULT 'available',
   held_until  TIMESTAMPTZ,
+  held_by     INTEGER REFERENCES users(id),
   UNIQUE (event_id, seat_number)
 );

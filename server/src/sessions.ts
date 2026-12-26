@@ -34,21 +34,26 @@ export async function deleteSession(req: Request, res: Response) {
   res.clearCookie(COOKIE_NAME, cookieOptions);
 }
 
+// Whose wristband is this? Returns undefined if nobody is logged in
+export async function findUser(req: Request) {
+  const token = req.cookies[COOKIE_NAME];
+  if (typeof token !== "string") return undefined;
+  const { rows } = await pool.query(
+    `SELECT users.id, users.name, users.email
+     FROM sessions JOIN users ON users.id = sessions.user_id
+     WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`,
+    [hashToken(token)],
+  );
+  return rows[0];
+}
+
 // Check the wristband. Put this before any route that needs a logged-in user
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
-  const token = req.cookies[COOKIE_NAME];
-  if (typeof token === "string") {
-    const { rows } = await pool.query(
-      `SELECT users.id, users.name, users.email
-       FROM sessions JOIN users ON users.id = sessions.user_id
-       WHERE sessions.token_hash = $1 AND sessions.expires_at > now()`,
-      [hashToken(token)],
-    );
-    if (rows.length > 0) {
-      res.locals.user = rows[0];
-      next();
-      return;
-    }
+  const user = await findUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Please log in" });
+    return;
   }
-  res.status(401).json({ error: "Please log in" });
+  res.locals.user = user;
+  next();
 }
