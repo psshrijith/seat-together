@@ -1,1 +1,58 @@
+@import "@fontsource-variable/bricolage-grotesque";
 @import "tailwindcss";
+
+/* The app's colors live here. --color-brand creates bg-brand, text-brand and border-brand */
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+
+  --color-page: #eef0f8;
+  --color-card: #ffffff;
+  --color-ink: #1b1740;
+  --color-muted: #5a5779;
+  --color-line: #c9cbe0;
+  --color-brand: #4530c9;
+  --color-pick: #ffb520;
+  --color-danger: #b3203a;
+
+  /* --animate-rise creates animate-rise, the same way colors work */
+  --animate-rise: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slow-zoom: slow-zoom 14s ease-out both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+
+  @keyframes slow-zoom {
+    from {
+      transform: scale(1.15);
+    }
+  }
+}
+
+body {
+  @apply bg-page text-ink;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.bg-ink :focus-visible {
+  outline-color: var(--color-pick);
+}
+
+/* Some people feel sick from motion and turn it off in their settings */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
