@@ -1,8 +1,8 @@
-import { Link } from 'react-router-dom'
-import { Availability } from './Availability'
-import { EventPhoto } from './EventPhoto'
-import { formatDate } from '../../utils/formatDate'
-import type { EventProps } from '../../types'
+import { Link } from "react-router-dom";
+import { Availability } from "./Availability";
+import { EventPhoto } from "./EventPhoto";
+import { formatDate } from "../../utils/formatDate";
+import type { EventProps } from "../../types";
 
 export function NextEvent({ event }: EventProps) {
   return (
@@ -10,7 +10,9 @@ export function NextEvent({ event }: EventProps) {
       <EventPhoto eventId={event.id} className="animate-slow-zoom" />
       <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/50 to-ink/10" />
       <div className="relative mx-auto w-full max-w-6xl animate-rise px-4 pt-32 pb-12">
-        <h1 className="text-6xl leading-none font-extrabold tracking-tight sm:text-8xl">{event.name}</h1>
+        <h1 className="text-6xl leading-none font-extrabold tracking-tight sm:text-8xl">
+          {event.name}
+        </h1>
         <p className="mt-5 text-lg">{event.venue}</p>
         <p className="text-lg">{formatDate(event.starts_at)}</p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -20,9 +22,11 @@ export function NextEvent({ event }: EventProps) {
           >
             Choose seats
           </Link>
-          <p><Availability event={event} /></p>
+          <p>
+            <Availability event={event} />
+          </p>
         </div>
       </div>
     </section>
-  )
+  );
 }

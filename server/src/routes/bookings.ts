@@ -78,7 +78,7 @@ bookingsRouter.post("/events/:id/pay", requireUser, async (req, res) => {
     }
 
     // Step 2: create the booking
-    const amount = held.rows.reduce((sum, seat) => sum + seat.price, 0)
+    const amount = held.rows.reduce((sum, seat) => sum + seat.price, 0);
     const booking = await client.query(
       "INSERT INTO bookings (user_id, event_id, amount) VALUES ($1, $2, $3) RETURNING id",
       [userId, req.params.id, amount],

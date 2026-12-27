@@ -13,7 +13,11 @@ const post = (path: string, data: unknown, cookie = "") =>
 
 // Use a test account, creating it the first time
 async function getCookie(name: string) {
-  const account = { name, email: `race-${name.toLowerCase()}@example.com`, password: "race-test-only" };
+  const account = {
+    name,
+    email: `race-${name.toLowerCase()}@example.com`,
+    password: "race-test-only",
+  };
   let response = await post("/auth/signup", account);
   if (response.status === 409) response = await post("/auth/login", account);
   if (!response.ok) throw new Error(`Could not log in as ${name}: ${response.status}`);

@@ -1,6 +1,6 @@
-import { EventPhoto } from '../events/EventPhoto'
-import { formatDate } from '../../utils/formatDate'
-import type { TicketProps } from '../../types'
+import { EventPhoto } from "../events/EventPhoto";
+import { formatDate } from "../../utils/formatDate";
+import type { TicketProps } from "../../types";
 
 export function Ticket({ booking }: TicketProps) {
   return (
@@ -15,9 +15,9 @@ export function Ticket({ booking }: TicketProps) {
         <p className="mt-4">Paid ₹{booking.amount}</p>
       </div>
       <div className="flex flex-col justify-center border-t-2 border-dashed border-line bg-pick px-8 py-5 sm:border-t-0 sm:border-l-2 sm:text-center">
-        <p>{booking.seat_numbers.length === 1 ? 'Seat' : 'Seats'}</p>
-        <p className="text-3xl font-extrabold">{booking.seat_numbers.join(', ')}</p>
+        <p>{booking.seat_numbers.length === 1 ? "Seat" : "Seats"}</p>
+        <p className="text-3xl font-extrabold">{booking.seat_numbers.join(", ")}</p>
       </div>
     </article>
-  )
+  );
 }

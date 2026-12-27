@@ -18,6 +18,52 @@
   --animate-rise: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-slow-zoom: slow-zoom 14s ease-out both;
 
+  /* Waits a moment first, so a fast page never flashes the loading screen */
+  --animate-appear: appear 200ms ease-out 250ms both;
+  --animate-seat-hop: seat-hop 3.6s ease-in-out infinite alternate;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* One seat and its gap are 3.5rem wide, so each hop moves 3.5rem */
+  @keyframes seat-hop {
+    0%,
+    10% {
+      transform: translate(0, 0);
+    }
+    17% {
+      transform: translate(1.75rem, -2rem);
+    }
+    24%,
+    33% {
+      transform: translate(3.5rem, 0);
+    }
+    40% {
+      transform: translate(5.25rem, -2rem);
+    }
+    47%,
+    56% {
+      transform: translate(7rem, 0);
+    }
+    63% {
+      transform: translate(8.75rem, -2rem);
+    }
+    70%,
+    79% {
+      transform: translate(10.5rem, 0);
+    }
+    86% {
+      transform: translate(12.25rem, -2rem);
+    }
+    93%,
+    100% {
+      transform: translate(14rem, 0);
+    }
+  }
+
   @keyframes rise {
     from {
       opacity: 0;
@@ -47,6 +93,17 @@ button:not(:disabled) {
 
 .bg-ink :focus-visible {
   outline-color: var(--color-pick);
+}
+
+/* Tickets and the account menu are light, even on a dark page */
+.bg-ink .ticket :focus-visible,
+.bg-ink .account-menu :focus-visible {
+  outline-color: var(--color-brand);
+}
+
+/* Lines the menu up with the right edge of the page content, which is 72rem wide at most */
+.account-menu {
+  inset-inline: auto max(1rem, calc((100% - 72rem) / 2 + 1rem));
 }
 
 /* Some people feel sick from motion and turn it off in their settings */

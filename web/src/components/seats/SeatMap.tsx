@@ -6,6 +6,7 @@ import { PaymentMessage } from "./PaymentMessage";
 import { SeatGrid } from "./SeatGrid";
 import { SelectedSeats } from "./SelectedSeats";
 import type { SeatMapProps } from "../../types";
+import { Loading } from "../layout/Loading";
 
 export function SeatMap({ eventId }: SeatMapProps) {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -31,8 +32,9 @@ export function SeatMap({ eventId }: SeatMapProps) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["seats", eventId] }),
   });
 
-  if (isPending) return <p className="rounded-2xl bg-card p-8">Loading seats...</p>;
-  if (isError) return <p className="rounded-2xl bg-card p-8 text-danger">Could not load the seats.</p>;
+  if (isPending) return <Loading label="Loading seats" />;
+  if (isError)
+    return <p className="rounded-2xl bg-card p-6 text-danger">Could not load the seats.</p>;
 
   function toggleSeat(id: number) {
     if (selectedIds.includes(id)) {
@@ -45,21 +47,26 @@ export function SeatMap({ eventId }: SeatMapProps) {
   const selectedSeats = seats.filter((seat) => selectedIds.includes(seat.id));
   const mySeats = seats.filter((seat) => seat.is_mine);
 
+  // While seats wait for payment, the empty "Your seats" ticket would only get in the way
+  const showSelected = selectedSeats.length > 0 || mySeats.length === 0 || booking.isError;
+
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
+    <div className="grid items-start gap-10 lg:grid-cols-[2fr_1fr] lg:gap-14">
       <SeatGrid seats={seats} selectedIds={selectedIds} onToggle={toggleSeat} />
 
-      <div className="space-y-4 lg:sticky lg:top-4">
+      <div className="space-y-4 lg:sticky lg:top-24">
         {mySeats.length > 0 && (
           <HeldSeats seats={mySeats} isPaying={payment.isPending} onPay={() => payment.mutate()} />
         )}
         <PaymentMessage error={payment.error} isPaid={payment.isSuccess} />
-        <SelectedSeats
-          seats={selectedSeats}
-          isBooking={booking.isPending}
-          error={booking.error}
-          onBook={() => booking.mutate()}
-        />
+        {showSelected && (
+          <SelectedSeats
+            seats={selectedSeats}
+            isBooking={booking.isPending}
+            error={booking.error}
+            onBook={() => booking.mutate()}
+          />
+        )}
       </div>
     </div>
   );

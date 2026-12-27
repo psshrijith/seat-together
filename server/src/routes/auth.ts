@@ -58,13 +58,13 @@ authRouter.post("/login", async (req, res) => {
     return;
   }
 
-  const isCorrect = await argon2.verify(user.password_hash,password);
+  const isCorrect = await argon2.verify(user.password_hash, password);
   if (!isCorrect) {
     res.status(401).json({ error: "Wrong email or password" });
     return;
   }
 
-  await createSession(res, user.id)
+  await createSession(res, user.id);
   res.json({ id: user.id, name: user.name, email: user.email });
 });
 

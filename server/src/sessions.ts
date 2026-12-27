@@ -18,10 +18,11 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 export async function createSession(res: Response, userId: number) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SEVEN_DAYS_MS);
-  await pool.query(
-    "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)",
-    [hashToken(token), userId, expiresAt],
-  );
+  await pool.query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)", [
+    hashToken(token),
+    userId,
+    expiresAt,
+  ]);
   res.cookie(COOKIE_NAME, token, { ...cookieOptions, expires: expiresAt });
 }
 
