@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router-dom'
-import { getMe, logOut } from './api'
+import { getMe, logOut } from '../../api'
 
 export function AccountBar() {
   const { pathname } = useLocation()

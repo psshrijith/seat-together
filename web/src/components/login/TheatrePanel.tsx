@@ -1,7 +1,5 @@
-import { Logo } from './Logo'
-
-// A small hall, drawn as text: "o" is a seat and "x" is one of the friends' seats
-const rows = ['ooooo', 'oxxxo', 'ooooo']
+import { theatreRows } from '../../constants'
+import { Logo } from '../layout/Logo'
 
 export function TheatrePanel() {
   return (
@@ -14,7 +12,7 @@ export function TheatrePanel() {
         {/* The light falling from the stage */}
         <div className="mx-auto h-8 w-full bg-linear-to-b from-white/25 to-transparent [clip-path:polygon(12%_0,88%_0,100%_100%,0_100%)] md:h-20" />
         <div className="space-y-2">
-          {rows.map((row, rowIndex) => (
+          {theatreRows.map((row, rowIndex) => (
             <div key={rowIndex} className="flex justify-center gap-2">
               {[...row].map((seat, seatIndex) => (
                 <span

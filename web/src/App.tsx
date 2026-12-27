@@ -1,15 +1,14 @@
-import { Outlet, Route, Routes } from 'react-router-dom'
-import { AccountBar } from './AccountBar'
-import { EventPage } from './EventPage'
-import { HomePage } from './HomePage'
-import { LoginForm } from './LoginForm'
-import { Logo } from './Logo'
-import { TicketsPage } from './TicketsPage'
+import { Route, Routes } from 'react-router-dom'
+import { EventPage } from './pages/EventPage'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { PageWithHeader } from './components/layout/PageWithHeader'
+import { TicketsPage } from './pages/TicketsPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginForm />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<PageWithHeader />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/events/:eventId" element={<EventPage />} />
@@ -17,21 +16,5 @@ export default function App() {
         <Route path="*" element={<p className="p-10 text-center">Page not found.</p>} />
       </Route>
     </Routes>
-  )
-}
-
-function PageWithHeader() {
-  return (
-    <>
-      <header className="bg-ink text-white">
-        <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-4">
-          <Logo />
-          <AccountBar />
-        </div>
-      </header>
-      <main>
-        <Outlet />
-      </main>
-    </>
   )
 }

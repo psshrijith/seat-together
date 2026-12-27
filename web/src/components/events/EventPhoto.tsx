@@ -1,7 +1,4 @@
-type EventPhotoProps = {
-  eventId: number
-  className?: string
-}
+import type { EventPhotoProps } from '../../types'
 
 // Fills its parent, so the parent needs "relative" and "overflow-hidden".
 // If an event has no photo, the parent's background color shows instead

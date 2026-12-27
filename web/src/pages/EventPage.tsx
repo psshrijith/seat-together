@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { getEvent } from './api'
-import { EventPhoto } from './EventPhoto'
-import { formatDate } from './formatDate'
-import { SeatMap } from './SeatMap'
+import { getEvent } from '../api'
+import { EventPhoto } from '../components/events/EventPhoto'
+import { formatDate } from '../utils/formatDate'
+import { SeatMap } from '../components/seats/SeatMap'
 
 export function EventPage() {
   // The address is /events/:eventId, so useParams() gives us that part as text

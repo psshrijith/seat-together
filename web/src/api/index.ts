@@ -1,4 +1,4 @@
-import type { Booking, Event, EventSummary, Seat, User } from './types'
+import type { Booking, Event, EventSummary, Seat, User } from '../types'
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`)
