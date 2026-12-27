@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { checkId } from "../checkId.ts";
+import { checkId } from "../middleware/checkId.ts";
 import { pool } from "../db.ts";
 import { findUser } from "../sessions.ts";
 

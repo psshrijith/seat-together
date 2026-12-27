@@ -2,7 +2,7 @@
 
 Book event seats with friends. The goal: one person picks the seats and shares a link, and everyone pays only their own share.
 
-Today, one person can sign up, pick seats, hold them for 10 minutes, pay (a pretend payment) and see their tickets. Sharing and splitting the cost aren't built yet.
+Today, one person can sign up, pick seats, hold them for 10 minutes, pay with Razorpay (test mode) and see their tickets. Sharing and splitting the cost aren't built yet.
 
 ## What works
 
@@ -10,7 +10,7 @@ Today, one person can sign up, pick seats, hold them for 10 minutes, pay (a pret
 - **Events:** a home page with every event, its lowest price and how many seats are left.
 - **Seat map:** pick seats and see which are available, held for you or taken.
 - **Holding:** booked seats are yours for 10 minutes. After that, they count as available again.
-- **Payment:** a pretend payment that marks held seats as sold. No real money moves.
+- **Payment:** Razorpay in test mode, so no real money moves. If the seats are gone when the money arrives, it is refunded in full.
 - **My tickets:** every booking you've paid for.
 
 ## Built with
@@ -38,14 +38,14 @@ npm ci
 cp .env.example .env
 ```
 
-Put your real database address in `.env` as `DATABASE_URL`, then:
+Put your real values in `.env`: the database address, and the two test keys from Razorpay (Test Mode > Account & Settings > API Keys). Then:
 
 ```sh
 npm run db:seed
 npm run dev
 ```
 
-> **Careful:** `db:seed` deletes every event, seat and booking before adding the test events. Never run it on data you want to keep.
+> **Careful:** `db:seed` deletes every event, seat, booking and payment before adding the test events. Never run it on data you want to keep.
 
 The server runs on http://localhost:3000.
 
@@ -102,8 +102,12 @@ server/src/
   index.ts            starts Express and connects the routes
   db.ts               the database connection
   sessions.ts         login sessions, and requireUser
-  checkId.ts          rejects addresses like /events/abc
-  routes/             auth, events, bookings, health
+  payments.ts         bills, selling the seats, refunds
+  razorpay.ts         the only file that talks to Razorpay
+  jobs.ts             finishes payments and refunds every minute
+  middleware/         checkId and sendError, which run before or after a route
+  utils/              small helpers, such as inTransaction
+  routes/             auth, events, bookings, payments, health
   seed.ts, addEvents.ts, race.ts    the npm commands of the same names
 web/src/
   pages/              one file per web address
@@ -135,7 +139,8 @@ web/src/
 | `GET /events/:id` | | Returns one event |
 | `GET /events/:id/seats` | | Lists its seats, and marks the ones held for you |
 | `POST /events/:id/bookings` | Yes | Holds seats for 10 minutes. Send `{ "seatIds": [1, 2] }` |
-| `POST /events/:id/pay` | Yes | Pays for the seats you're holding |
+| `POST /events/:id/pay` | Yes | Writes the bill for the seats you're holding. Send `{ "seatIds": [1, 2], "amount": 1000 }` |
+| `POST /payments/verify` | Yes | Checks a payment with Razorpay, then sells the seats or refunds |
 | `GET /bookings` | Yes | Lists your paid bookings |
 | `GET /health` | | Checks the server and the database |
 
@@ -153,6 +158,17 @@ available  --book-->  held (10 minutes)  --pay-->  sold
 
 **Nothing cleans up old holds.** Each query compares `held_until` with the current time, so a hold that has ended simply counts as available.
 
+One person can have at most 6 seats for an event, and nobody can book after it has started.
+
+## How payment works
+
+1. The server writes a bill (a `payments` row and a Razorpay order), and the seats get 10 more minutes, once.
+2. The user pays in Razorpay's window. We never see the card details.
+3. The server checks the signature and asks Razorpay if the money arrived. The browser's word is never enough.
+4. If the seats are still theirs, they become `sold`. If not, the full amount is refunded.
+
+Clicking Pay again uses the same bill, so nobody pays twice. Every minute, the server also looks for people who paid and closed the tab, and tries again with refunds that failed.
+
 ## How login works
 
 - Passwords are hashed with argon2 and never saved as plain text.
@@ -163,7 +179,7 @@ available  --book-->  held (10 minutes)  --pay-->  sold
 
 - Share a link so friends can join a booking
 - Let each person pay only their own share
-- Real payments
+- Razorpay webhooks and live mode
 - A countdown for held seats
 - Automated tests for the server
 

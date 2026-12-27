@@ -1,5 +1,5 @@
--- Test data only: the next line deletes every event, seat and booking.
-TRUNCATE events, seats, bookings RESTART IDENTITY;
+-- Test data only: the next line deletes every event, seat, booking and payment.
+TRUNCATE events, seats, bookings, payments RESTART IDENTITY;
 
 INSERT INTO events (name, venue, starts_at)
 VALUES ('Rock Night', 'City Hall, Bengaluru', '2027-01-16 19:00+05:30');

@@ -39,6 +39,25 @@ export type Booking = {
   seat_numbers: string[];
 };
 
+// The bill that Razorpay's window needs
+export type Checkout = {
+  status: "created";
+  amount: number;
+  orderId: string;
+  keyId: string;
+};
+
+export type PaymentProof = {
+  orderId: string;
+  paymentId: string;
+  signature: string;
+};
+
+export type PaymentResult = {
+  status: "paid" | "refunded" | "cancelled";
+  amount: number;
+};
+
 // Component props
 
 export type LoadingProps = {
@@ -129,7 +148,7 @@ export type HeldSeatsProps = {
 
 export type PaymentMessageProps = {
   error: Error | null;
-  isPaid: boolean;
+  result?: PaymentResult;
 };
 
 export type SelectedSeatsProps = {

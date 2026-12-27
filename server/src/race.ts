@@ -27,7 +27,7 @@ async function getCookie(name: string) {
 const [ravi, meera] = await Promise.all([getCookie("Ravi"), getCookie("Meera")]);
 
 const { rows } = await pool.query(
-  `UPDATE seats SET status = 'available', held_until = NULL, held_by = NULL
+  `UPDATE seats SET status = 'available', held_until = NULL, held_by = NULL, payment_id = NULL
    WHERE event_id = 1 AND seat_number = 'A3' RETURNING id`,
 );
 await pool.end();

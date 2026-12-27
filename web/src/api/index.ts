@@ -1,4 +1,13 @@
-import type { Booking, Event, EventSummary, Seat, User } from "../types";
+import type {
+  Booking,
+  Checkout,
+  Event,
+  EventSummary,
+  PaymentProof,
+  PaymentResult,
+  Seat,
+  User,
+} from "../types";
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`/api${path}`);
@@ -26,8 +35,17 @@ async function postJson<T>(path: string, data: unknown = {}): Promise<T> {
 export const bookSeats = (eventId: number, seatIds: number[]) =>
   postJson<{ heldSeatIds: number[] }>(`/events/${eventId}/bookings`, { seatIds });
 
-export const payForSeats = (eventId: number) =>
-  postJson<{ bookingId: number }>(`/events/${eventId}/pay`);
+export const startPayment = (eventId: number, seatIds: number[], amount: number) =>
+  postJson<Checkout | PaymentResult>(`/events/${eventId}/pay`, { seatIds, amount });
+
+export const verifyPayment = (proof: PaymentProof) =>
+  postJson<PaymentResult>("/payments/verify", proof).catch((error) => {
+    // fetch throws a TypeError when the internet is gone. The server still finds the payment by itself
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error(
+      "We lost the connection while checking your payment. Don't pay again. Look in My tickets in a few minutes.",
+    );
+  });
 
 export const getBookings = () => getJson<Booking[]>("/bookings");
 

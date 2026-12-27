@@ -27,6 +27,21 @@ CREATE TABLE bookings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TYPE payment_status AS ENUM ('created', 'paid', 'failed', 'refund_pending', 'refunded');
+
+-- One row for each try at paying. It is saved before the payment window opens
+CREATE TABLE payments (
+  id                  SERIAL PRIMARY KEY,
+  user_id             INTEGER NOT NULL REFERENCES users(id),
+  event_id            INTEGER NOT NULL REFERENCES events(id),
+  amount              INTEGER NOT NULL,
+  status              payment_status NOT NULL DEFAULT 'created',
+  razorpay_order_id   TEXT NOT NULL UNIQUE,
+  razorpay_payment_id TEXT UNIQUE,
+  booking_id          INTEGER REFERENCES bookings(id),
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TYPE seat_status AS ENUM ('available', 'held', 'sold');
 
 CREATE TABLE seats (
@@ -38,5 +53,6 @@ CREATE TABLE seats (
   held_until  TIMESTAMPTZ,
   held_by     INTEGER REFERENCES users(id),
   booking_id  INTEGER REFERENCES bookings(id),
+  payment_id  INTEGER REFERENCES payments(id),
   UNIQUE (event_id, seat_number)
 );

@@ -4,6 +4,9 @@ import { authRouter } from "./routes/auth.ts";
 import { bookingsRouter } from "./routes/bookings.ts";
 import { eventsRouter } from "./routes/events.ts";
 import { healthRouter } from "./routes/health.ts";
+import { paymentsRouter } from "./routes/payments.ts";
+import { sendError } from "./middleware/sendError.ts";
+import { startJobs } from "./jobs.ts";
 
 const app = express();
 
@@ -13,6 +16,10 @@ app.use(cookieParser());
 app.use("/auth", authRouter);
 app.use("/events", eventsRouter);
 app.use(bookingsRouter);
+app.use(paymentsRouter);
 app.use(healthRouter);
+app.use(sendError);
 
-app.listen(3000, () => console.log("Running on http://localhost:3000"));
+const port = Number(process.env.PORT ?? 3000);
+app.listen(port, () => console.log(`Running on http://localhost:${port}`));
+startJobs();

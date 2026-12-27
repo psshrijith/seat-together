@@ -1,104 +1,72 @@
 import { Router } from "express";
-import { checkId } from "../checkId.ts";
+import { checkId } from "../middleware/checkId.ts";
 import { pool } from "../db.ts";
+import { isListOfIds } from "../utils/isListOfIds.ts";
 import { requireUser } from "../sessions.ts";
+import { HttpError, inTransaction } from "../utils/transaction.ts";
 
 export const bookingsRouter = Router();
 bookingsRouter.param("id", checkId);
 
+const MAX_SEATS = 6;
+
 // Hold seats for 10 minutes
 bookingsRouter.post("/events/:id/bookings", requireUser, async (req, res) => {
   const seatIds = req.body?.seatIds;
-  if (!Array.isArray(seatIds) || seatIds.length === 0 || !seatIds.every(Number.isInteger)) {
+  if (!isListOfIds(seatIds)) {
     res.status(400).json({ error: "Choose at least one seat" });
     return;
   }
+  const userId = res.locals.user.id;
 
-  // One connection for the whole booking, so all the steps belong together
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
+  await inTransaction(async (client) => {
+    // One booking at a time for each user, so two tabs can't get past the limit together
+    await client.query("SELECT 1 FROM users WHERE id = $1 FOR NO KEY UPDATE", [userId]);
+
+    const event = await client.query("SELECT 1 FROM events WHERE id = $1 AND starts_at > now()", [
+      req.params.id,
+    ]);
+    if (event.rows.length === 0) throw new HttpError(409, "This event has already started");
 
     // Step 1: read the seats and lock them
     const result = await client.query(
-      `SELECT id, status = 'sold' OR (status = 'held' AND held_until > now()) AS is_taken
-       FROM seats WHERE event_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE`,
-      [req.params.id, seatIds],
+      `SELECT id, is_active AND held_by = $3 AS is_mine, status = 'sold' OR is_active AS is_taken
+       FROM (
+         SELECT *, status = 'held' AND held_until > now() AS is_active
+         FROM seats WHERE event_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE
+       ) AS wanted_seats`,
+      [req.params.id, seatIds, userId],
     );
-    if (result.rows.length !== seatIds.length) {
-      await client.query("ROLLBACK");
-      res.status(404).json({ error: "Seat not found" });
-      return;
+    if (result.rows.length !== seatIds.length) throw new HttpError(404, "Seat not found");
+
+    // Step 2: check they are free. A seat this user already holds is fine, and keeps its time
+    const newSeats = result.rows.filter((seat) => !seat.is_mine);
+    if (newSeats.some((seat) => seat.is_taken)) {
+      throw new HttpError(409, "Someone already took one of these seats");
     }
 
-    // Step 2: check they are free
-    const isTaken = result.rows.some((item) => item.is_taken);
-    if (isTaken) {
-      await client.query("ROLLBACK");
-      res.status(409).json({ error: "Someone already took one of these seats" });
-      return;
-    }
-
-    // Step 3: hold them
-    await client.query(
-      `UPDATE seats SET status = 'held', held_until = now() + interval '10 minutes', held_by = $2
-       WHERE id = ANY($1)`,
-      [seatIds, res.locals.user.id],
-    );
-
-    // Step 4: save everything and unlock the seats
-    await client.query("COMMIT");
-    res.status(201).json({ heldSeatIds: seatIds });
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
-});
-
-// A pretend payment for now: it sells the seats this user is holding
-bookingsRouter.post("/events/:id/pay", requireUser, async (req, res) => {
-  const userId = res.locals.user.id;
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-
-    // Step 1: find the seats this user is holding, and lock them
-    const held = await client.query(
-      `SELECT id, price FROM seats
-       WHERE event_id = $1 AND held_by = $2 AND status = 'held' AND held_until > now()
-       ORDER BY id FOR UPDATE`,
+    // Step 3: check the limit
+    const owned = await client.query(
+      `SELECT count(*)::int AS total FROM seats LEFT JOIN bookings ON bookings.id = seats.booking_id
+       WHERE seats.event_id = $1 AND (
+         (seats.status = 'held' AND seats.held_until > now() AND seats.held_by = $2)
+         OR (seats.status = 'sold' AND bookings.user_id = $2)
+       )`,
       [req.params.id, userId],
     );
-    if (held.rows.length === 0) {
-      await client.query("ROLLBACK");
-      res.status(409).json({ error: "You have no held seats. The 10 minutes may have ended" });
-      return;
+    if (owned.rows[0].total + newSeats.length > MAX_SEATS) {
+      throw new HttpError(409, `You can have at most ${MAX_SEATS} seats for one event`);
     }
 
-    // Step 2: create the booking
-    const amount = held.rows.reduce((sum, seat) => sum + seat.price, 0);
-    const booking = await client.query(
-      "INSERT INTO bookings (user_id, event_id, amount) VALUES ($1, $2, $3) RETURNING id",
-      [userId, req.params.id, amount],
-    );
-    const bookingId = booking.rows[0].id;
-
-    // Step 3: mark the seats as sold, and tag them with the booking
+    // Step 4: hold them. If someone else held a seat before, it leaves that person's bill
     await client.query(
-      "UPDATE seats SET status = 'sold', held_until = NULL, booking_id = $2 WHERE id = ANY($1)",
-      [held.rows.map((seat) => seat.id), bookingId],
+      `UPDATE seats SET status = 'held', held_until = now() + interval '10 minutes', held_by = $2,
+         payment_id = CASE WHEN held_by = $2 THEN payment_id END
+       WHERE id = ANY($1)`,
+      [newSeats.map((seat) => seat.id), userId],
     );
-
-    await client.query("COMMIT");
-    res.status(201).json({ bookingId });
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
+  res.status(201).json({ heldSeatIds: seatIds });
 });
 
 // My tickets: each booking, joined with its event and its seats

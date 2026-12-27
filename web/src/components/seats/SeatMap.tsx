@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { bookSeats, getSeats, payForSeats } from "../../api";
+import { bookSeats, getSeats } from "../../api";
 import { HeldSeats } from "./HeldSeats";
 import { PaymentMessage } from "./PaymentMessage";
 import { SeatGrid } from "./SeatGrid";
 import { SelectedSeats } from "./SelectedSeats";
+import { usePayment } from "./usePayment";
 import type { SeatMapProps } from "../../types";
 import { Loading } from "../layout/Loading";
 
@@ -27,10 +28,7 @@ export function SeatMap({ eventId }: SeatMapProps) {
       return queryClient.invalidateQueries({ queryKey: ["seats", eventId] });
     },
   });
-  const payment = useMutation({
-    mutationFn: () => payForSeats(eventId),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["seats", eventId] }),
-  });
+  const payment = usePayment(eventId);
 
   if (isPending) return <Loading label="Loading seats" />;
   if (isError)
@@ -56,9 +54,13 @@ export function SeatMap({ eventId }: SeatMapProps) {
 
       <div className="space-y-4 lg:sticky lg:top-24">
         {mySeats.length > 0 && (
-          <HeldSeats seats={mySeats} isPaying={payment.isPending} onPay={() => payment.mutate()} />
+          <HeldSeats
+            seats={mySeats}
+            isPaying={payment.isPending}
+            onPay={() => payment.mutate(mySeats)}
+          />
         )}
-        <PaymentMessage error={payment.error} isPaid={payment.isSuccess} />
+        <PaymentMessage error={payment.error} result={payment.data} />
         {showSelected && (
           <SelectedSeats
             seats={selectedSeats}
