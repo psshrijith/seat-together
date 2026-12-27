@@ -30,7 +30,7 @@ export function AccountMenu({ user }: AccountMenuProps) {
       <div
         id="account-menu"
         popover="auto"
-        className="account-menu fixed top-20 w-72 rounded-2xl bg-card p-2 text-ink shadow-xl shadow-ink/30"
+        className="account-menu fixed top-20 w-72 rounded-2xl bg-card p-2 text-ink shadow-xl shadow-black/40"
       >
         <div className="p-4">
           <p className="truncate text-xl font-extrabold tracking-tight">{user.name}</p>

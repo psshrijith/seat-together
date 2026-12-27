@@ -79,7 +79,7 @@
 }
 
 body {
-  @apply bg-page text-ink;
+  @apply bg-ink text-white;
 }
 
 button:not(:disabled) {
@@ -87,18 +87,30 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-brand);
+  outline: 3px solid var(--color-pick);
   outline-offset: 2px;
 }
 
+/* Yellow is hard to see on light surfaces, so those use the brand color */
+.bg-card :focus-visible,
+.ticket :focus-visible {
+  outline-color: var(--color-brand);
+}
+
+/* The dark panel on the login page sits inside a light page */
 .bg-ink :focus-visible {
   outline-color: var(--color-pick);
 }
 
-/* Tickets and the account menu are light, even on a dark page */
-.bg-ink .ticket :focus-visible,
-.bg-ink .account-menu :focus-visible {
-  outline-color: var(--color-brand);
+/* These inputs show focus with their own yellow line, so they don't need a box around them too */
+.line-input:focus-visible {
+  outline: none;
+}
+
+/* When Chrome fills in a saved login, it paints the input pale blue. This keeps it dark */
+.line-input:autofill {
+  -webkit-text-fill-color: white;
+  box-shadow: inset 0 0 0 100px var(--color-ink);
 }
 
 /* Lines the menu up with the right edge of the page content, which is 72rem wide at most */

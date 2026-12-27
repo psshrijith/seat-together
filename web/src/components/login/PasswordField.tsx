@@ -7,7 +7,7 @@ export function PasswordField({ password, isNewUser, onChange }: PasswordFieldPr
 
   return (
     <div>
-      <label htmlFor="password" className="font-bold">
+      <label htmlFor="password" className="text-white/70">
         Password
       </label>
       <div className="relative">
@@ -26,13 +26,13 @@ export function PasswordField({ password, isNewUser, onChange }: PasswordFieldPr
           type="button"
           aria-label={isPasswordVisible ? "Hide password" : "Show password"}
           onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-          className="absolute inset-y-2 right-2 rounded-lg px-3 font-bold text-brand hover:bg-brand/10"
+          className="absolute inset-y-2 right-0 rounded-lg px-3 font-bold text-white/70 transition-colors hover:text-pick"
         >
           {isPasswordVisible ? "Hide" : "Show"}
         </button>
       </div>
       {isNewUser && (
-        <p id="password-hint" className="mt-2 text-muted">
+        <p id="password-hint" className="mt-3 text-white/70">
           Use at least 8 characters.
         </p>
       )}

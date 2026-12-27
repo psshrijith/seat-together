@@ -12,7 +12,7 @@ export function HomePage() {
   } = useQuery({ queryKey: ["events"], queryFn: getEvents });
 
   if (isPending) return <Loading label="Loading events" />;
-  if (isError) return <p className="p-10 text-center text-danger">Could not load the events.</p>;
+  if (isError) return <p className="p-10 text-center text-lg">Could not load the events.</p>;
   if (events.length === 0)
     return <p className="p-10 text-center">No events yet. Please check back soon.</p>;
 
@@ -23,8 +23,8 @@ export function HomePage() {
     <>
       <NextEvent event={nextEvent} />
       {otherEvents.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-14">
-          <h2 className="mb-6 text-3xl font-extrabold tracking-tight">More events</h2>
+        <section className="mx-auto max-w-6xl px-4 pt-10 pb-24">
+          <h2 className="mb-8 text-4xl font-extrabold tracking-tight">More events</h2>
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {otherEvents.map((event, index) => (
               // Each card starts a little after the one before it

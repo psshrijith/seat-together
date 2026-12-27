@@ -18,27 +18,29 @@ export function TicketsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14">
-      <h1 className="mb-8 text-5xl font-extrabold tracking-tight">My tickets</h1>
+    <div className="mx-auto max-w-5xl px-4 pt-16 pb-24">
+      <h1 className="mb-10 text-5xl leading-none font-extrabold tracking-tight sm:text-7xl">
+        My tickets
+      </h1>
       {!user && !isCheckingUser ? (
         <p>
           <Link
             to="/login"
             state={{ from: "/tickets" }}
-            className="font-bold text-brand underline underline-offset-4"
+            className="font-bold text-pick underline underline-offset-4"
           >
             Log in
           </Link>{" "}
           to see your tickets.
         </p>
       ) : isError ? (
-        <p className="text-danger">Could not load your tickets.</p>
+        <p className="text-lg">Could not load your tickets.</p>
       ) : isPending ? (
         <Loading label="Loading your tickets" />
       ) : bookings.length === 0 ? (
         <p>
           No tickets yet.{" "}
-          <Link to="/" className="font-bold text-brand underline underline-offset-4">
+          <Link to="/" className="font-bold text-pick underline underline-offset-4">
             Find an event
           </Link>
         </p>

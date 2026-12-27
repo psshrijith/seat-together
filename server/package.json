@@ -10,7 +10,8 @@
     "race": "node --env-file=.env src/race.ts",
     "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:add-events": "node --env-file=.env src/addEvents.ts"
   },
   "keywords": [],
   "type": "module",

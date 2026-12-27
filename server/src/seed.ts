@@ -1,10 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { pool } from "./db.ts";
 
-const sql = await readFile(new URL("../../db/seed.sql", import.meta.url), "utf8");
+const readSql = (file: string) => readFile(new URL(`../../db/${file}`, import.meta.url), "utf8");
 
 try {
-  await pool.query(sql);
+  await pool.query(await readSql("seed.sql"));
+  await pool.query(await readSql("more-events.sql"));
   const { rows } = await pool.query(
     "SELECT event_id, seat_number, price, status FROM seats ORDER BY id",
   );

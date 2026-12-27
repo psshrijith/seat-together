@@ -10,13 +10,13 @@ export function SeatGrid({ seats, selectedIds, onToggle }: SeatGridProps) {
   return (
     <div className="animate-rise">
       {/* The edge of the stage, with its light falling on the seats */}
-      <div className="relative mx-auto mb-4 h-28 max-w-2xl">
-        <div className="absolute inset-0 bg-linear-to-b from-pick/35 to-transparent [clip-path:polygon(8%_10%,92%_10%,100%_100%,0_100%)]" />
-        <div className="absolute inset-x-[4%] top-0 h-10 rounded-b-[50%] border-b-4 border-pick bg-ink" />
-        <p className="absolute inset-x-0 top-1 text-center font-bold">Stage</p>
+      <div className="relative mx-auto h-32 max-w-2xl">
+        <div className="absolute inset-x-0 top-10 h-40 bg-radial-[at_50%_0%] from-pick/25 to-transparent to-65%" />
+        <div className="absolute inset-x-0 top-0 h-12 rounded-b-[50%] border-b-2 border-pick" />
+        <p className="absolute inset-x-0 top-3 text-center font-bold text-pick">Stage</p>
       </div>
 
-      <div className="space-y-3 sm:space-y-4">
+      <div className="relative space-y-3 sm:space-y-4">
         {rows.map((row) => (
           <div key={row} className="flex items-center justify-center gap-2 sm:gap-4">
             <span className="w-4 font-bold text-white/70">{row}</span>

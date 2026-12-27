@@ -17,7 +17,7 @@ export function SeatButton({ seat, isSelected, onClick }: SeatButtonProps) {
       onClick={onClick}
       disabled={seat.status !== "available"}
       aria-pressed={isSelected}
-      className={`h-20 max-w-28 min-w-0 flex-1 rounded-t-2xl rounded-b-md border-2 transition duration-200 enabled:hover:-translate-y-1 enabled:hover:border-pick enabled:active:scale-90 sm:h-24 ${look}`}
+      className={`h-20 max-w-28 min-w-0 flex-1 rounded-t-2xl rounded-b-md border transition duration-200 enabled:hover:-translate-y-1 enabled:hover:border-pick enabled:active:scale-90 sm:h-24 ${look}`}
     >
       <span className="block text-xl leading-tight font-extrabold">{seat.seat_number}</span>
       <span className="block text-sm">{label}</span>

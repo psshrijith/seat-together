@@ -77,6 +77,7 @@ Run these inside `web/` or `server/`.
 | `npm run build` | Builds the website into `dist/` | `web` |
 | `npm run preview` | Serves that build | `web` |
 | `npm run db:seed` | Replaces events, seats and bookings with test data | `server` |
+| `npm run db:add-events` | Adds the extra events and deletes nothing | `server` |
 | `npm run race` | Makes two test users book the same seat at once | `server` |
 
 `npm run race` needs a running server and the test events. It makes seat A3 of event 1 available again, then both users try to book it. One should get `201` and the other `409`.
@@ -96,13 +97,14 @@ GitHub runs [these checks](.github/workflows/ci.yml) on every pull request and e
 db/
   schema.sql          the tables
   seed.sql            test events and seats
+  more-events.sql     extra events, added without deleting anything
 server/src/
   index.ts            starts Express and connects the routes
   db.ts               the database connection
   sessions.ts         login sessions, and requireUser
   checkId.ts          rejects addresses like /events/abc
   routes/             auth, events, bookings, health
-  seed.ts, race.ts    the db:seed and race commands
+  seed.ts, addEvents.ts, race.ts    the npm commands of the same names
 web/src/
   pages/              one file per web address
   components/         pieces of a page, grouped by part of the app

@@ -1,49 +1,35 @@
-import { theatreRows } from "../../constants";
 import type { TheatrePanelProps } from "../../types";
 import { EventPhoto } from "../events/EventPhoto";
 import { Logo } from "../layout/Logo";
 
-// The photo is the stage, and the seats below it light up as the form is filled in
+// Three friends' seats under the photo light up as the form is filled in
 export function TheatrePanel({ litSeats }: TheatrePanelProps) {
-  function getLook(seat: string, seatIndex: number) {
-    if (seat === "o") return "border-transparent bg-white/15";
-    // The friends' seats start at index 1
-    const isLit = seatIndex <= litSeats;
-    return isLit ? "border-pick bg-pick shadow-[0_0_36px] shadow-pick/60" : "border-pick/70 bg-ink";
-  }
-
   return (
-    <div className="relative flex flex-col justify-between gap-16 overflow-hidden bg-ink p-6 text-white md:p-10 lg:p-12">
-      <div className="absolute inset-x-0 top-0 h-full overflow-hidden md:h-3/5">
-        <EventPhoto eventId={1} className="animate-slow-zoom" />
-        <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/40 to-ink/30" />
-      </div>
+    <div className="relative flex h-64 flex-col justify-between overflow-hidden rounded-3xl p-6 md:h-auto md:p-10">
+      <EventPhoto eventId={7} className="animate-slow-zoom object-[50%_35%]" />
+      <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/20 to-ink/30" />
+      <div className="absolute inset-0 rounded-3xl border border-white/15" />
 
-      <div className="relative">
+      <div className="relative self-start">
         <Logo />
       </div>
 
       <div className="relative">
-        <div aria-hidden="true" className="space-y-2 md:space-y-3">
-          {theatreRows.map((row, rowIndex) => (
-            <div key={rowIndex} className="flex justify-center gap-2 md:gap-3">
-              {[...row].map((seat, seatIndex) => (
-                <span
-                  key={seatIndex}
-                  className={`h-7 w-9 rounded-t-lg rounded-b-sm border-2 transition duration-500 md:h-12 md:w-14 md:rounded-t-xl lg:h-14 lg:w-16 ${getLook(seat, seatIndex)}`}
-                />
-              ))}
-            </div>
+        <div aria-hidden="true" className="flex gap-2 md:gap-3">
+          {[1, 2, 3].map((seat) => (
+            <span
+              key={seat}
+              className={`h-8 w-10 rounded-t-lg rounded-b-sm border transition duration-700 md:h-12 md:w-14 md:rounded-t-xl ${
+                seat <= litSeats
+                  ? "border-pick bg-pick shadow-[0_0_40px] shadow-pick/60"
+                  : "border-white/50 bg-ink/50"
+              }`}
+            />
           ))}
         </div>
-        <div className="hidden md:block">
-          <p className="mt-12 max-w-lg text-4xl leading-none font-extrabold tracking-tight lg:text-5xl">
-            Find your seats before someone else does.
-          </p>
-          <p className="mt-4 max-w-lg text-lg text-white/80">
-            Pick them, and we'll hold them for 10 minutes while you pay.
-          </p>
-        </div>
+        <p className="mt-8 hidden max-w-md text-4xl text-balance leading-none font-extrabold tracking-tight md:block lg:text-5xl">
+          Find your seats before someone else does.
+        </p>
       </div>
     </div>
   );

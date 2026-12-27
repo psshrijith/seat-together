@@ -21,10 +21,10 @@ export function EventPage() {
   });
 
   if (isPending) return <Loading label="Loading event" />;
-  if (isError) return <p className="p-10 text-center text-danger">Could not load this event.</p>;
+  if (isError) return <p className="p-10 text-center text-lg">Could not load this event.</p>;
 
   return (
-    <div className="relative min-h-dvh bg-ink text-white">
+    <div className="relative -mt-18 min-h-dvh pt-18">
       {/* The photo fades into the dark hall below it */}
       <div className="absolute inset-x-0 top-0 h-112 overflow-hidden sm:h-144">
         <EventPhoto eventId={eventId} className="animate-slow-zoom" />

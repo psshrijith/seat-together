@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { logIn, signUp } from "../api";
-import { mainButton } from "../constants";
 import { FormSwitch } from "../components/login/FormSwitch";
 import { PasswordField } from "../components/login/PasswordField";
 import { TextField } from "../components/login/TextField";
@@ -46,20 +45,20 @@ export function LoginPage() {
   const litSeats = finishedFields.filter(Boolean).length;
 
   return (
-    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-card md:grid-cols-2 md:grid-rows-1">
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] p-3 md:grid-cols-2 md:grid-rows-1 md:p-4">
       <TheatrePanel litSeats={litSeats} />
 
       <form
         onSubmit={handleSubmit}
-        className="mx-auto flex w-full max-w-xl flex-col gap-5 px-6 py-8 md:justify-center md:px-10"
+        className="mx-auto flex w-full max-w-lg animate-rise flex-col gap-8 px-4 py-8 md:justify-center md:px-8"
       >
         <FormSwitch isNewUser={isNewUser} onChange={switchForm} />
 
-        <div className="my-3">
-          <h1 className="text-4xl leading-none font-extrabold tracking-tight lg:text-6xl">
+        <div className="mt-4">
+          <h1 className="text-5xl leading-none font-extrabold tracking-tight lg:text-6xl">
             {isNewUser ? "Join the crowd" : "Welcome back"}
           </h1>
-          <p className="mt-3 text-lg text-muted">
+          <p className="mt-4 text-lg text-white/70">
             {isNewUser
               ? "Create an account, then book your first seats."
               : "Log in to book and pay for your seats."}
@@ -79,12 +78,15 @@ export function LoginPage() {
         <PasswordField password={password} isNewUser={isNewUser} onChange={setPassword} />
 
         {login.isError && (
-          <p role="alert" className="rounded-xl bg-danger/10 p-4 text-danger">
+          <p role="alert" className="rounded-xl bg-danger p-4">
             {login.error.message}
           </p>
         )}
 
-        <button disabled={login.isPending} className={`${mainButton} mt-2`}>
+        <button
+          disabled={login.isPending}
+          className="w-full rounded-xl bg-pick px-6 py-4 text-lg font-bold text-ink shadow-[0_8px_40px] shadow-pick/25 transition enabled:hover:bg-white enabled:hover:shadow-white/20 enabled:active:scale-98 disabled:opacity-40"
+        >
           {login.isPending ? "One moment..." : isNewUser ? "Create account" : "Log in"}
         </button>
       </form>
