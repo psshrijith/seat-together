@@ -102,7 +102,7 @@ server/src/
   index.ts            starts Express and connects the routes
   db.ts               the database connection
   sessions.ts         login sessions, and requireUser
-  payments.ts         bills, selling the seats, refunds
+  payments/           bills, selling the seats, refunds
   razorpay.ts         the only file that talks to Razorpay
   jobs.ts             finishes payments and refunds every minute
   middleware/         checkId and sendError, which run before or after a route
