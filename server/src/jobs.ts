@@ -1,5 +1,7 @@
 import { pool } from "./db.ts";
-import { checkOpenPayment, finishRefund, type Payment } from "./payments.ts";
+import { checkOpenPayment } from "./payments/checkPayment.ts";
+import { finishRefund } from "./payments/refund.ts";
+import type { Payment } from "./payments/shared.ts";
 
 async function runForEach(sql: string, job: (payment: Payment) => Promise<unknown>) {
   const { rows } = await pool.query<Payment>(sql);

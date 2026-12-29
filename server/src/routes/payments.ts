@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { checkId } from "../middleware/checkId.ts";
 import { isListOfIds } from "../utils/isListOfIds.ts";
-import { checkOpenPayment, findPaymentByOrder, startPayment } from "../payments.ts";
+import { checkOpenPayment, findPaymentByOrder } from "../payments/checkPayment.ts";
+import { startPayment } from "../payments/startPayment.ts";
 import { isSignatureValid } from "../razorpay.ts";
 import { requireUser } from "../sessions.ts";
 
